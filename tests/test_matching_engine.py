@@ -57,6 +57,19 @@ class MatchingEngineTests(unittest.TestCase):
         self.assertEqual(self.match("Regional - Global Montreal - CKMI", "countries/canada")["path"], self.paths[3])
         self.assertEqual(self.match("Any Provider | RDS 2", "countries/canada")["path"], self.paths[8])
 
+    def test_regional_feed_fallback_preserves_exact_and_ambiguity(self):
+        base = "countries/united-states/hbo-us.png"
+        east = "countries/united-states/hbo-east-us.png"
+        names = build_name_index([base, east], "tv_logos")
+        for channel, expected in [("HBO East", east), ("US | HBO West", base),
+                                  ("HBO (Pacific)", base), ("HBO west", base)]:
+            with self.subTest(channel=channel):
+                self.assertEqual(match_channel(channel, self.config, names, {}, "tv_logos")["path"], expected)
+        self.assertIsNone(match_channel("HBO Northwest", self.config, names, {}, "tv_logos")["path"])
+        self.assertIsNone(match_channel("West", self.config, names, {}, "tv_logos")["path"])
+        names = build_name_index([base, "countries/united-states/other/hbo-us.png"], "tv_logos")
+        self.assertEqual(match_channel("HBO West", self.config, names, {}, "tv_logos")["reason"], "ambiguous")
+
     def test_colon_regions_and_two_letter_channel_names(self):
         paths = ["countries/united-states/fx-us.png", "countries/united-states/abc-us.png"]
         names = build_name_index(paths, "tv_logos")

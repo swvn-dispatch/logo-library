@@ -33,7 +33,8 @@ Review assignments, especially when using fuzzy matching.
 
 Channel names that differ from catalog filenames may need a manual mapping.
 Auto Match can match a name and number in either order and can infer an omitted
-1 when there is no exact unnumbered match. Other differences, such as
+1 when there is no exact unnumbered match. If no stronger match is found, it
+also tries removing a trailing East, West, or Pacific feed label. Other differences, such as
 E! for E Entertainment, may require a manual mapping.
 
 Choose a catalog folder to limit the search, including its subfolders. A country

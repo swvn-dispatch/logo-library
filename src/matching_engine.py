@@ -164,6 +164,24 @@ def match_channel(name, config, name_index, callsign_index, catalog_id, network_
             method = next(method for p, method, _ in evidence if p == path)
         return {"path": path, "reason": None, "method": method}
 
+    # Regional feed labels are weaker evidence than any explicit name or station.
+    regional_paths = set()
+    for segment in segments:
+        base = re.sub(r"(?:\s+(?:east|west|pacific)|\s*\((?:east|west|pacific)\))\s*$",
+                      "", segment, flags=re.IGNORECASE)
+        if base == segment or not base.strip():
+            continue
+        match = match_name(base, name_index, prefix, mode, variant, catalog_id)
+        if match["reason"] == "ambiguous":
+            return {**match, "method": "regional_fallback"}
+        if match["path"]:
+            regional_paths.add(match["path"])
+    if len(regional_paths) > 1:
+        return {"path": None, "reason": "conflicting_matches", "method": "regional_fallback",
+                **candidate_details(regional_paths)}
+    if regional_paths:
+        return {"path": regional_paths.pop(), "reason": None, "method": "regional_fallback"}
+
     if (config.get("generic_fallback") and network_index and station["reason"] == "no_match"
             and _explicit_station(name, segments)):
         fallback = _network_fallback(segments, network_index, variant, catalog_id)
