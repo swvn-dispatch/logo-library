@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [v0.2.1](https://github.com/swvn-dispatch/logo-library/releases/tag/v0.2.1) - 2026-12-11
+
+### Changed
+
+- Auto Match tries the base channel name when a trailing East, West, or Pacific feed label has no stronger match.
+
 ## [v0.2.0](https://github.com/swvn-dispatch/logo-library/releases/tag/v0.2.0) - 2026-11-17
 
 ### Added
